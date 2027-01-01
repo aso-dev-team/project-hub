@@ -113,6 +113,7 @@ Pages 用 build では `NEXT_OUTPUT=export` を指定し、Next.js の static ex
 ## 参考ドキュメント
 
 - [docs/product.md](./docs/product.md): 目的、想定ユーザー、画面構成、デモまでに作る範囲のたたき台
+- [docs/er-diagram.md](./docs/er-diagram.md): DB 設計のたたき台
 - [docs/architecture.md](./docs/architecture.md): 現在の意図した構成と、将来の拡張方針
 - [docs/external-api.md](./docs/external-api.md): 外部 API 面の現状の位置づけと想定仕様
 - [CONTRIBUTING.md](./CONTRIBUTING.md): チーム向けの開発導線、確認コマンド、DB リセット手順
