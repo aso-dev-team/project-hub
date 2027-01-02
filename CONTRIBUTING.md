@@ -51,9 +51,7 @@ pnpm run check:playwright
 
 GitHub Actions では `mise` を使わず、`pnpm` / `dotnet` / `go` を直接実行します。
 
-Pull Request では check のみを実行します。GitHub Pages への deploy は `main` push のみで行い、`web` を static export した成果物を公開します。この Pages 公開は発表会向けの一時的な mock UI 公開であり、最終的な SSR 配備方針ではありません。
-
-Pages 用 build では `NEXT_OUTPUT=export` を指定します。これにより `web/next.config.ts` が一時的に `output: "export"` と repository Pages 用の `/project-hub` base path を有効にします。通常の開発や SSR build では `NEXT_OUTPUT=export` を指定しません。
+Pull Request と `main` への push で check を実行します。デモは Vercel で公開します。
 
 ## Playwright CLI
 

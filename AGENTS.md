@@ -96,10 +96,8 @@ C1
 ## CI / CD
 
 - GitHub Actions では `mise` を使わず、`pnpm` / `dotnet` / `go` を直接実行する。
-- Pull Request では check のみを実行し、GitHub Pages への deploy は行わない。
-- `main` へ push された内容を GitHub Pages に常時公開する。
-- GitHub Pages 公開は発表会向けの一時的な mock 公開であり、最終的な SSR 配備方針ではない。
-- Pages 用 build では `NEXT_OUTPUT=export` を指定し、`web/next.config.ts` で一時的に static export と `/project-hub` base path を有効にする。
+- Pull Request と `main` への push で check を実行する。
+- 発表会向けのデモは Vercel で公開する。現在の公開対象は `web` のみ。
 
 ## 実装上の解釈
 

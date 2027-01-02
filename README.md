@@ -84,13 +84,9 @@ pnpm run check:playwright
 - Password: `demo123!`
 - PAT: `pat_demo_readonly_local`
 
-## GitHub Pages への一時公開
+## デモの公開
 
-発表会向けに、`main` の `web` を GitHub Pages へ常時公開します。これは API なしの mock UI を見せるための一時的な導線であり、最終的な SSR 配備方針ではありません。
-
-Pull Request では check のみを実行し、Pages への deploy は `main` push のみで行います。GitHub Actions では `mise` を使わず、`pnpm` / `dotnet` / `go` を直接実行します。
-
-Pages 用 build では `NEXT_OUTPUT=export` を指定し、Next.js の static export と repository Pages 用の `/project-hub` base path を一時的に有効にします。通常のローカル開発や将来の SSR build では、現行どおり `output: "standalone"` を使います。
+発表会向けのデモは Vercel で公開します。現在公開しているのは `web` だけで、ダッシュボードは mock データで表示しています。
 
 ## いま試していること
 
@@ -112,6 +108,8 @@ Pages 用 build では `NEXT_OUTPUT=export` を指定し、Next.js の static ex
 
 ## 参考ドキュメント
 
+- [docs/product.md](./docs/product.md): 目的、想定ユーザー、画面構成、デモまでに作る範囲のたたき台
+- [docs/er-diagram.md](./docs/er-diagram.md): DB 設計のたたき台
 - [docs/architecture.md](./docs/architecture.md): 現在の意図した構成と、将来の拡張方針
 - [docs/external-api.md](./docs/external-api.md): 外部 API 面の現状の位置づけと想定仕様
 - [CONTRIBUTING.md](./CONTRIBUTING.md): チーム向けの開発導線、確認コマンド、DB リセット手順
