@@ -43,7 +43,8 @@ public static class ApiMappings
         {
             Key = status.Key,
             Name = status.Name,
-            Order = status.Order
+            Order = status.Order,
+            Category = status.Category
         };
     }
 
@@ -71,6 +72,7 @@ public static class ApiMappings
             DescriptionHtml = issue.DescriptionHtml,
             State = issue.State,
             StatusKey = issue.StatusKey,
+            Priority = (int)issue.Priority,
             Order = issue.Order,
             UpdatedAt = issue.UpdatedAt,
             StartsAt = issue.StartsAt,

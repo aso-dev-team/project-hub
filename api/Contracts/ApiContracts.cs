@@ -74,6 +74,9 @@ public sealed class IssueResponse
 
     public string StatusKey { get; init; } = string.Empty;
 
+    // 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low
+    public int Priority { get; init; }
+
     public string Order { get; init; } = string.Empty;
 
     public DateTimeOffset UpdatedAt { get; init; }
@@ -94,6 +97,9 @@ public sealed class BoardStatusResponse
     public string Name { get; init; } = string.Empty;
 
     public int Order { get; init; }
+
+    // todo / active / done
+    public string Category { get; init; } = string.Empty;
 }
 
 public sealed class BoardResponse

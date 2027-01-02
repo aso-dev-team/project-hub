@@ -49,6 +49,16 @@ public sealed class Project
     public List<Issue> Issues { get; } = [];
 }
 
+// 列名が異なるプロジェクトを横断して、未着手 / 作業中 / 完了を集計するための分類です。
+public static class BoardStatusCategory
+{
+    public const string Todo = "todo";
+
+    public const string Active = "active";
+
+    public const string Done = "done";
+}
+
 public sealed class BoardStatus
 {
     public string Id { get; set; } = string.Empty;
@@ -61,7 +71,11 @@ public sealed class BoardStatus
 
     public int Order { get; set; }
 
+    public string Category { get; set; } = BoardStatusCategory.Todo;
+
     public Project Project { get; set; } = null!;
+
+    public List<Issue> Issues { get; } = [];
 }
 
 public sealed class Label
@@ -77,6 +91,16 @@ public sealed class Label
     public Project Project { get; set; } = null!;
 
     public List<IssueLabel> IssueLabels { get; } = [];
+}
+
+// DB と API では数値で扱います。None を除き、小さいほど優先度が高い並びです。
+public enum IssuePriority
+{
+    None = 0,
+    Urgent = 1,
+    High = 2,
+    Medium = 3,
+    Low = 4
 }
 
 public sealed class Issue
@@ -97,6 +121,8 @@ public sealed class Issue
 
     public string StatusKey { get; set; } = "todo";
 
+    public IssuePriority Priority { get; set; } = IssuePriority.None;
+
     public string Order { get; set; } = string.Empty;
 
     // assignee は domain 上 optional なため nullable を許容します。
@@ -112,6 +138,8 @@ public sealed class Issue
     public DateTimeOffset UpdatedAt { get; set; }
 
     public Project Project { get; set; } = null!;
+
+    public BoardStatus Status { get; set; } = null!;
 
     public UserAccount? Assignee { get; set; }
 

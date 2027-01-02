@@ -105,7 +105,7 @@ C1
 - `api` は Controller を薄く保ち、read は QueryService、write は CommandService に寄せる。
 - `api` の認証は Cookie ベースで、`InternalApiController` は `ext-api` 用の内部専用 API として扱う。
 - `api` の GraphQL は read 面として扱う。
-- `api` の DB は現時点で migration ベースではなく `EnsureCreated` + seed を前提にする。
+- `api` の DB は EF Core migration（`api/Data/Migrations/`）+ seed を前提にし、起動時に未適用分を適用する。schema を変えるときは、先に `docs/er-diagram.md` を更新してから migration を追加する。
 - `ext-api` は探索中の read surface として扱い、固定された完成形だと思い込まない。
 
 ## 変更時の確認

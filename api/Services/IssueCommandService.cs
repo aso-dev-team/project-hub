@@ -40,8 +40,14 @@ public sealed class IssueCommandService : IIssueCommandService
         var nextSequence = await _dbContext.Issues
             .CountAsync(issue => issue.ProjectId == project.Id, cancellationToken) + 1;
 
+        var initialStatus = await _dbContext.BoardStatuses
+            .Where(status => status.ProjectId == project.Id && status.Category == BoardStatusCategory.Todo)
+            .OrderBy(status => status.Order)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException("The project does not have a status for new issues.");
+
         var nextOrder = await _dbContext.Issues
-            .CountAsync(issue => issue.ProjectId == project.Id && issue.StatusKey == "todo", cancellationToken) + 1;
+            .CountAsync(issue => issue.ProjectId == project.Id && issue.StatusKey == initialStatus.Key, cancellationToken) + 1;
 
         var issue = new Issue
         {
@@ -52,7 +58,7 @@ public sealed class IssueCommandService : IIssueCommandService
             Title = request.Title.Trim(),
             DescriptionHtml = request.DescriptionHtml,
             State = "open",
-            StatusKey = "todo",
+            StatusKey = initialStatus.Key,
             Order = FormatOrder(nextOrder),
             AssigneeUserId = userId,
             CreatedAt = DateTimeOffset.UtcNow,
@@ -99,14 +105,11 @@ public sealed class IssueCommandService : IIssueCommandService
 
         await EnsureTeamAccessAsync(userId, issue.TeamId, cancellationToken);
 
-        var statusExists = await _dbContext.BoardStatuses.AnyAsync(
-            status => status.ProjectId == issue.ProjectId && status.Key == request.StatusKey,
-            cancellationToken);
-
-        if (!statusExists)
-        {
-            throw new InvalidOperationException("The requested status does not exist on the project.");
-        }
+        var targetStatus = await _dbContext.BoardStatuses
+            .FirstOrDefaultAsync(
+                status => status.ProjectId == issue.ProjectId && status.Key == request.StatusKey,
+                cancellationToken)
+            ?? throw new InvalidOperationException("The requested status does not exist on the project.");
 
         var sourceStatusKey = issue.StatusKey;
 
@@ -136,7 +139,7 @@ public sealed class IssueCommandService : IIssueCommandService
                 : targetColumnIssues.Count;
 
         issue.StatusKey = request.StatusKey;
-        issue.State = request.StatusKey == "done" ? "closed" : "open";
+        issue.State = targetStatus.Category == BoardStatusCategory.Done ? "closed" : "open";
         issue.UpdatedAt = DateTimeOffset.UtcNow;
 
         targetColumnIssues.Insert(insertionIndex, issue);
