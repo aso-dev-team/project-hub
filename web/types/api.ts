@@ -1,4 +1,7 @@
 export type IssueState = "open" | "closed";
+export type BoardStatusCategory = "todo" | "active" | "done";
+// 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low
+export type IssuePriority = 0 | 1 | 2 | 3 | 4;
 export type IssueStatusKey = "todo" | "in_progress" | "done";
 
 export interface SessionUser {
@@ -42,6 +45,7 @@ export interface IssueSummary {
   descriptionHtml: string;
   state: IssueState;
   statusKey: IssueStatusKey;
+  priority: IssuePriority;
   order: string;
   updatedAt: string;
   startsAt?: string | null;
@@ -54,6 +58,7 @@ export interface BoardStatus {
   key: IssueStatusKey;
   name: string;
   order: number;
+  category: BoardStatusCategory;
 }
 
 export interface BoardResponse {

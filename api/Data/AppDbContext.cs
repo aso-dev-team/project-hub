@@ -78,7 +78,12 @@ public sealed class AppDbContext : DbContext
             builder.Property(status => status.ProjectId).HasMaxLength(64);
             builder.Property(status => status.Key).HasMaxLength(32);
             builder.Property(status => status.Name).HasMaxLength(100);
-            builder.HasIndex(status => new { status.ProjectId, status.Key }).IsUnique();
+            builder.Property(status => status.Category).HasMaxLength(16);
+            builder.HasAlternateKey(status => new { status.ProjectId, status.Key });
+            builder.ToTable(
+                table => table.HasCheckConstraint(
+                    "CK_BoardStatuses_Category",
+                    "\"Category\" IN ('todo', 'active', 'done')"));
             builder
                 .HasOne(status => status.Project)
                 .WithMany(project => project.Statuses)
@@ -114,6 +119,8 @@ public sealed class AppDbContext : DbContext
             builder.Property(issue => issue.StatusKey).HasMaxLength(32);
             builder.Property(issue => issue.Order).HasMaxLength(32);
             builder.Property(issue => issue.AssigneeUserId).HasMaxLength(64);
+            builder.ToTable(
+                table => table.HasCheckConstraint("CK_Issues_Priority", "\"Priority\" BETWEEN 0 AND 4"));
             builder.HasIndex(issue => new { issue.ProjectId, issue.Identifier }).IsUnique();
             builder.HasIndex(issue => new { issue.ProjectId, issue.StatusKey, issue.Order });
             builder
@@ -121,6 +128,12 @@ public sealed class AppDbContext : DbContext
                 .WithMany(project => project.Issues)
                 .HasForeignKey(issue => issue.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
+            builder
+                .HasOne(issue => issue.Status)
+                .WithMany(status => status.Issues)
+                .HasForeignKey(issue => new { issue.ProjectId, issue.StatusKey })
+                .HasPrincipalKey(status => new { status.ProjectId, status.Key })
+                .OnDelete(DeleteBehavior.NoAction);
             builder
                 .HasOne(issue => issue.Assignee)
                 .WithMany(user => user.AssignedIssues)

@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace LinearStyle.Api.Data;
 
 // dotnet-ef 用の design-time factory です。
-// この環境では dotnet 実行ができないため migration 自動生成はしていませんが、CLI からすぐ切れる状態にしています。
 public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args)

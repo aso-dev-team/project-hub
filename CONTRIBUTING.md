@@ -71,11 +71,22 @@ pnpm exec playwright-cli close
 
 ## DB 運用の当面ルール
 
-`api` は現時点で EF Core migration ではなく `EnsureCreated` + seed data を使っています。複数人開発で schema が変わったときは、**ローカル DB を捨てて作り直す**前提で運用してください。
+`api` の schema は EF Core migration で管理し、API の起動時に未適用分を適用します。demo seed は、DB が空のときだけ入ります。
+
+### schema の変更
+
+先に [docs/er-diagram.md](./docs/er-diagram.md) を更新し、`api/Domain/Entities.cs` と `api/Data/AppDbContext.cs` を変えてから、Dev Container 内で migration を追加します。
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <変更内容を表す名前> --project api
+```
+
+既存の行がある DB にも適用できるか、生成された内容を確認してください。`main` に入った migration は書き換えず、新しい migration を追加します。
 
 ### DB リセット
 
-ホスト側のターミナルで実行します。
+ローカル DB が壊れたとき、seed を入れ直したいとき、migration 導入前に作った DB で `relation "Users" already exists` と表示されるときは、ホスト側のターミナルで実行します。
 
 ```bash
 pnpm run dev:db:reset
@@ -87,4 +98,4 @@ pnpm run dev:db:reset
 
 - 開発導線を変えたら `README.md` とこのファイルを更新する
 - `ext-api` は探索的な外部 API 面として扱い、完成済みの固定境界だと思わない
-- schema 変更を入れるときは、migration 未導入であることを前提に他メンバーへ影響を共有する
+- schema 変更を入れるときは、migration を追加し、他メンバーへ影響を共有する

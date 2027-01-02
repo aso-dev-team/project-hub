@@ -21,9 +21,8 @@ public sealed class AppDbSeeder
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        // ひな型段階では EnsureCreated でブートストラップを優先しています。
-        // schema が固まったら dotnet ef migrations add / database update に置き換えてください。
-        await _dbContext.Database.EnsureCreatedAsync(cancellationToken);
+        // 未適用の migration を起動時に適用します。
+        await _dbContext.Database.MigrateAsync(cancellationToken);
 
         if (await _dbContext.Workspaces.AnyAsync(cancellationToken))
         {
@@ -151,7 +150,8 @@ public sealed class AppDbSeeder
                     ProjectId = project.Id,
                     Key = "todo",
                     Name = "Todo",
-                    Order = 0
+                    Order = 0,
+                    Category = BoardStatusCategory.Todo
                 },
                 new BoardStatus
                 {
@@ -159,7 +159,8 @@ public sealed class AppDbSeeder
                     ProjectId = project.Id,
                     Key = "in_progress",
                     Name = "In Progress",
-                    Order = 1
+                    Order = 1,
+                    Category = BoardStatusCategory.Active
                 },
                 new BoardStatus
                 {
@@ -167,7 +168,8 @@ public sealed class AppDbSeeder
                     ProjectId = project.Id,
                     Key = "done",
                     Name = "Done",
-                    Order = 2
+                    Order = 2,
+                    Category = BoardStatusCategory.Done
                 }
             ]);
         }
@@ -230,6 +232,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>Linear らしい操作感のために tinykeys と Command UI の境界を決めます。</p>",
                     State = "open",
                     StatusKey = "todo",
+                    Priority = IssuePriority.High,
                     Order = "001000",
                     AssigneeUserId = demoUserId,
                     StartsAt = now.AddDays(-4),
@@ -247,6 +250,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>TanStack mutation と SignalR invalidate の責務を固定します。</p>",
                     State = "open",
                     StatusKey = "todo",
+                    Priority = IssuePriority.Medium,
                     Order = "002000",
                     AssigneeUserId = designUserId,
                     StartsAt = now.AddDays(-2),
@@ -264,6 +268,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>board/list/timeline で UI 表示を切り替えやすい read surface を整えます。</p>",
                     State = "open",
                     StatusKey = "in_progress",
+                    Priority = IssuePriority.Urgent,
                     Order = "001000",
                     AssigneeUserId = demoUserId,
                     StartsAt = now.AddDays(-5),
@@ -281,6 +286,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>EF Core で書き込みを寄せ、あとから read だけ Dapper に逃がせる形にします。</p>",
                     State = "open",
                     StatusKey = "in_progress",
+                    Priority = IssuePriority.High,
                     Order = "002000",
                     AssigneeUserId = demoUserId,
                     StartsAt = now.AddDays(-3),
@@ -298,6 +304,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>react-virtual で project list を描画します。</p>",
                     State = "closed",
                     StatusKey = "done",
+                    Priority = IssuePriority.Low,
                     Order = "001000",
                     AssigneeUserId = designUserId,
                     StartsAt = now.AddDays(-8),
@@ -320,6 +327,7 @@ public sealed class AppDbSeeder
                     DescriptionHtml = "<p>Sidebar virtualization 向けの seed issue です。</p>",
                     State = "open",
                     StatusKey = "todo",
+                    Priority = IssuePriority.None,
                     Order = "001000",
                     AssigneeUserId = demoUserId,
                     StartsAt = null,

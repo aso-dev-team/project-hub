@@ -37,7 +37,7 @@
 - `web` image の既定コマンドが `pnpm install --frozen-lockfile` と Next.js dev server を実行します
 - `api` service は workspace container として待機します。`dotnet watch` は自動起動しません
 
-`api` を動かす場合は、Dev Container 内で `pnpm run dev:api` を実行してください。このとき `dotnet restore` と PostgreSQL に対する `EnsureCreated` / demo seed が走ります。
+`api` を動かす場合は、Dev Container 内で `pnpm run dev:api` を実行してください。このとき `dotnet restore` と PostgreSQL に対する migration の適用 / demo seed が走ります。
 
 ### 開発コンテナの実行ユーザー
 
@@ -116,7 +116,7 @@ pnpm run check:playwright
 
 ## DB を壊したときの復旧
 
-この段階では migration ではなく `EnsureCreated` を使っています。schema 変更後にローカル DB が壊れた場合は、**ホスト側のターミナルで**次を実行してください。
+DB の schema は EF Core migration で管理し、API の起動時に未適用分を適用します。`relation "Users" already exists` で起動に失敗する場合は、migration 導入前に作った DB が残っています。このときや、ローカル DB が壊れたときは、**ホスト側のターミナルで**次を実行してください。
 
 ```bash
 pnpm run dev:db:reset

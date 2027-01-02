@@ -2,6 +2,7 @@
 
 - 日付: 2026-07-04
 - 対象: `api/Domain/Entities.cs` を中心とした Entity 差分、および関連する DbContext / Contract / サービス配置
+- 補足: 本文の `EnsureCreated` 前提は古く、現在は migration で管理する。`Issue.Priority` は実装済み
 - ゴール: ダッシュボード（`web/components/dashboard/`）のモックデータを本物の API で返せるようにするための不足 Entity と列の追加
 
 ## 背景
